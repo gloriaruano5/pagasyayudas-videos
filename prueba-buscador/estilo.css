@@ -1,0 +1,60 @@
+.bb-pagina{padding:20px 0 120px}
+.bb-cabeza h1{margin:.2em 0 .3em;font-size:1.6rem;line-height:1.25}
+.bb-cabeza p{color:var(--suave);margin:.3em 0}
+.bb-prueba{background:var(--ambar);color:var(--marino);font-weight:700;padding:8px 12px;border-radius:8px;font-size:.9rem}
+.bb-tarjeta,.bb-res,.bb-cobertura,.bb-telegram{background:var(--papel);border:1px solid var(--raya);border-radius:14px;padding:18px}
+.bb-tarjeta h2{font-size:1.3rem;line-height:1.3;margin:.2em 0 .4em}
+.bb-tarjeta h2:focus{outline:none}
+.bb-paso,.bb-decide{font-size:.85rem;color:var(--suave);margin:0}
+.bb-decide{font-weight:700}
+.bb-ayuda{color:var(--suave);font-size:.95rem;margin:.2em 0 .6em}
+.bb-opciones{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.bb-op,.bb-seguir,.bb-ya,.bb-cambiar,.bb-reiniciar,.bb-atras{font:inherit;cursor:pointer;border-radius:10px;
+border:2px solid var(--raya);background:var(--fondo);color:var(--tinta);padding:12px 14px;text-align:left;min-height:48px}
+.bb-op:hover,.bb-casilla:hover{border-color:var(--enlace)}
+.bb-nose{color:var(--suave);border-style:dashed}
+.bb-seguir{background:var(--marino);color:#fff;border-color:var(--marino);text-align:center;font-weight:700}
+.bb-atras{min-height:0;padding:4px 10px;font-size:.85rem;border-width:1px;margin-bottom:6px}
+.bb-casilla{display:flex;gap:10px;align-items:center;border:2px solid var(--raya);border-radius:10px;padding:10px 14px;min-height:48px;cursor:pointer}
+.bb-casilla input{width:22px;height:22px;flex:none}
+.bb-num{font:inherit;font-size:1.3rem;padding:10px 12px;border:2px solid var(--raya);border-radius:10px;width:9em;max-width:100%;
+background:var(--papel);color:var(--tinta)}
+.bb-barra{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--marino);color:#fff;
+padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:space-between;
+flex-wrap:wrap;box-shadow:0 -4px 14px rgba(0,0,0,.2);font-size:.92rem}
+.bb-barra[hidden]{display:none}
+.bb-cuenta span{white-space:nowrap}
+.bb-n{opacity:.8}
+.bb-ya{background:var(--ambar);color:var(--marino);border-color:var(--ambar);font-weight:700;min-height:40px;padding:8px 12px;text-align:center}
+.bb-aviso{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:30;background:#1d7a3e;color:#fff;
+padding:10px 16px;border-radius:999px;font-weight:700;max-width:calc(100% - 32px);text-align:center;
+box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .4s}
+.bb-aviso.fuera{opacity:0}
+.bb-resultados h2{font-size:1.5rem;margin:.2em 0}
+.bb-intro{color:var(--suave)}
+.bb-bloque{font-size:1.15rem;margin:1.4em 0 .5em}
+.bb-lista{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:12px}
+.bb-res h3{margin:0 0 .3em;font-size:1.1rem;line-height:1.3}
+.bb-res.si{border-left:6px solid #1d7a3e}
+.bb-res.quiza{border-left:6px solid var(--ambar)}
+.bb-res.no{border-left:6px solid var(--raya);opacity:.85}
+.bb-plazo{margin:0 0 .4em;font-weight:700;font-size:.95rem}
+.bb-plazo.pronto{color:var(--rojo)}
+.bb-porque{list-style:none;padding:0;margin:.3em 0;font-size:.95rem}
+.bb-porque li{display:flex;gap:8px;margin:.25em 0}
+.bb-porque .m{flex:none;width:1.2em;font-weight:700;text-align:center}
+.bb-porque .ok .m{color:#1d7a3e}.bb-porque .falla .m{color:var(--rojo)}.bb-porque .duda .m{color:#b07d00}
+.bb-porque small{display:block;color:var(--suave);font-size:.78rem;line-height:1.35}
+.bb-ver,.bb-legal,.bb-mas{font-size:.85rem;color:var(--suave);margin:.3em 0 0}
+.bb-vacio{color:var(--suave)}
+.bb-no{margin-top:1.4em}
+.bb-no summary{cursor:pointer;color:var(--suave);font-size:.95rem;padding:8px 0}
+.bb-cerradas{font-size:.95rem}
+.bb-cobertura,.bb-telegram{margin-top:1.4em}
+.bb-cobertura h3,.bb-telegram h3{margin:0 0 .3em;font-size:1.1rem}
+.bb-boton{display:inline-block;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.bb-boton.tg{background:#229ED9;color:#fff}
+.bb-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4em}
+@media (prefers-color-scheme:dark){.bb-seguir{background:var(--ambar);color:var(--marino);border-color:var(--ambar)}
+.bb-porque .ok .m{color:#6fd28f}.bb-porque .duda .m{color:var(--ambar)}.bb-res.si{border-left-color:#6fd28f}}
+@media (prefers-reduced-motion:reduce){.bb-aviso{transition:none}}
