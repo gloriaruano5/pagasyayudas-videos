@@ -5,6 +5,8 @@
   var B = window.Buscador, D = window.BUSCADOR_DATOS;
   var AYUDAS = D.ayudas, raiz = document.getElementById("buscador");
   var resp = {}, historial = [], vistasSi = {}, aviso = null;
+  // Modo «afinar»: tras ver los resultados, preguntar solo lo que falta de unas ayudas 🟡.
+  var afinar = null; // { ayudas: [...], hechas: {id: 1}, total: n }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
@@ -48,6 +50,7 @@
   // ------------------------------------------------------------ preguntas
   function contestar(q, v) {
     resp[q] = v;
+    if (afinar) afinar.hechas[q] = 1;
     historial.push(q);
     paso();
   }
@@ -60,16 +63,32 @@
     paso();
   }
 
+  function sigAfinar() {
+    var faltan = B.pendientes(afinar.ayudas, resp).filter(function (q) { return !afinar.hechas[q]; });
+    if (!faltan.length) return null;
+    var hechas = Object.keys(afinar.hechas).length;
+    return { pregunta: B.PORID[faltan[0]], afinar: true, n: hechas + 1, total: hechas + faltan.length };
+  }
+
+  function empezarAfinar(lista) {
+    afinar = { ayudas: lista, hechas: {} };
+    paso();
+  }
+
   function paso() {
-    var sig = B.siguiente(AYUDAS, resp);
-    actualizarBarra(sig);
+    var sig = afinar ? sigAfinar() : B.siguiente(AYUDAS, resp);
+    if (afinar && !sig) { afinar = null; return resultados(); }
+    if (afinar) barra.hidden = true; else actualizarBarra(sig);
     if (!sig) return resultados();
     var p = sig.pregunta, h = '<div class="bb-tarjeta">';
-    if (historial.length) h += '<button type="button" class="bb-atras">← Atrás</button>';
+    if (sig.afinar) h += '<button type="button" class="bb-atras bb-volver">← Volver a los resultados</button>';
+    else if (historial.length) h += '<button type="button" class="bb-atras">← Atrás</button>';
     if (!basesHechas()) h += '<p class="bb-paso">Pregunta ' + (historial.length + 1) + " de 3 para empezar</p>";
     h += "<h2>" + esc(p.texto) + "</h2>";
     if (p.ayuda) h += '<p class="bb-ayuda">' + esc(p.ayuda) + "</p>";
-    if (sig.decide) h += '<p class="bb-decide">Esta respuesta decide ' + sig.decide + (sig.decide === 1 ? " ayuda" : " ayudas") + "</p>";
+    if (sig.afinar) h += '<p class="bb-decide">Afinando ' + (afinar.ayudas.length === 1 ? "«" + esc(afinar.ayudas[0].nombre) + "»"
+      : afinar.ayudas.length + " ayudas") + " · pregunta " + sig.n + " de " + sig.total + "</p>";
+    else if (sig.decide) h += '<p class="bb-decide">Esta respuesta decide ' + sig.decide + (sig.decide === 1 ? " ayuda" : " ayudas") + "</p>";
     h += '<div class="bb-opciones">';
     var opciones = p.opciones;
     if (p.tipo === "tramos") opciones = B.tramos(AYUDAS, resp, p.id).map(function (t, i) { return [i, B.nombreTramo(t)]; });
@@ -108,7 +127,7 @@
       }
     };
     var at = raiz.querySelector(".bb-atras");
-    if (at) at.onclick = atras;
+    if (at) at.onclick = sig.afinar ? function () { afinar = null; resultados(); } : atras;
     var foco = raiz.querySelector("h2");
     if (foco) { foco.setAttribute("tabindex", "-1"); foco.focus({ preventScroll: true }); }
     window.scrollTo(0, raiz.offsetTop - 12);
@@ -146,6 +165,13 @@
     if (a.otras_fichas) h += '<p class="bb-mas">Más: ' + a.otras_fichas.map(function (s) {
       return enlaceFicha(s, (D.fichas[s] || {}).titulo || s);
     }).join(" · ") + "</p>";
+    if (tipo === "quiza") {
+      var faltan = B.pendientes([a], resp).length;
+      h += faltan
+        ? '<button type="button" class="bb-afinar" data-id="' + esc(a.id) + '">🔎 Afinar: responde ' + faltan +
+          (faltan === 1 ? " pregunta más" : " preguntas más") + " para saberlo mejor</button>"
+        : '<p class="bb-ver">Lo que falta por comprobar solo lo puede confirmar el organismo que la tramita.</p>';
+    }
     if (f.verificado) h += '<p class="bb-ver">Datos comprobados el ' + esc(f.verificado) + ".</p>";
     h += '<p class="bb-legal">No es una comprobación oficial. Confírmalo en <a href="' + esc(a.organismo.url) +
       '" rel="noopener">' + esc(a.organismo.nombre) + "</a>.</p></li>";
@@ -170,6 +196,10 @@
     h += "</section>";
 
     h += '<section><h3 class="bb-bloque quiza">🟡 Pueden encajar, revisa esto (' + quiza.length + ")</h3>";
+    var faltanTodas = B.pendientes(quiza.map(function (x) { return x.ayuda; }), resp).length;
+    if (quiza.length > 1 && faltanTodas) h += '<p class="bb-intro">Algunas dependen de datos que todavía no nos has dado.</p>' +
+      '<button type="button" class="bb-afinar todas">🔎 Afinar todas: responde ' + faltanTodas +
+      (faltanTodas === 1 ? " pregunta más" : " preguntas más") + "</button>";
     h += quiza.length ? '<ul class="bb-lista">' + quiza.map(function (x) { return tarjeta(x, "quiza"); }).join("") + "</ul>"
       : '<p class="bb-vacio">Ninguna.</p>';
     h += "</section>";
@@ -234,7 +264,14 @@
       '<button type="button" class="bb-reiniciar">Empezar de nuevo</button></div></div>';
     raiz.innerHTML = h;
     raiz.querySelector(".bb-cambiar").onclick = function () { atras(); };
-    raiz.querySelector(".bb-reiniciar").onclick = function () { resp = {}; historial = []; vistasSi = {}; paso(); };
+    raiz.querySelectorAll(".bb-afinar").forEach(function (b) {
+      b.onclick = function () {
+        if (b.classList.contains("todas")) return empezarAfinar(quiza.map(function (x) { return x.ayuda; }));
+        var id = b.getAttribute("data-id");
+        empezarAfinar(AYUDAS.filter(function (a) { return a.id === id; }));
+      };
+    });
+    raiz.querySelector(".bb-reiniciar").onclick = function () { afinar = null; resp = {}; historial = []; vistasSi = {}; paso(); };
     window.scrollTo(0, raiz.offsetTop - 12);
   }
 

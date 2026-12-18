@@ -54,6 +54,9 @@ box-shadow:0 6px 18px rgba(0,0,0,.25);transition:opacity .4s}
 .bb-cobertura h3,.bb-telegram h3{margin:0 0 .3em;font-size:1.1rem}
 .bb-boton{display:inline-block;padding:12px 16px;border-radius:10px;font-weight:700;text-decoration:none}
 .bb-boton.tg{background:#229ED9;color:#fff}
+.bb-afinar{font:inherit;cursor:pointer;display:block;width:100%;margin:.6em 0 .2em;padding:12px 14px;min-height:48px;
+border-radius:10px;border:2px solid var(--ambar);background:var(--fondo);color:var(--tinta);font-weight:700;text-align:left}
+.bb-afinar.todas{background:var(--ambar);color:var(--marino);margin-bottom:12px}
 .bb-acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:1.4em}
 @media (prefers-color-scheme:dark){.bb-seguir{background:var(--ambar);color:var(--marino);border-color:var(--ambar)}
 .bb-porque .ok .m{color:#6fd28f}.bb-porque .duda .m{color:var(--ambar)}.bb-res.si{border-left-color:#6fd28f}}

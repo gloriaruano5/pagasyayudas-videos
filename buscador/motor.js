@@ -161,7 +161,7 @@
   // Preguntas que de verdad pueden aclarar un requisito dudoso ahora mismo.
   function utiles(r, resp) {
     if (r.alguno || r.todos) return preguntasDe(r);
-    if (r.op === "menor_segun") return resp[r.q] === undefined ? [r.q] : [r.q2];
+    if (r.op === "menor_segun") return valor(resp, r.q) === null ? [r.q] : [r.q2];
     return [r.q];
   }
 
@@ -238,6 +238,31 @@
     return mejor ? { pregunta: PORID[mejor.id], decide: cuenta[mejor.id], pendientes: Object.keys(cuenta).length } : null;
   }
 
+  // «Afinar» desde los resultados: preguntas sin contestar o contestadas con «No lo sé» que pueden
+  // aclarar algún requisito dudoso de estas ayudas. En el orden del cuestionario, sin saltarse
+  // las preguntas de las que dependen.
+  function pendientes(lista, resp) {
+    resp = completar(resp);
+    var marca = {};
+    function sinDato(q) { return resp[q] === undefined || resp[q] === NOSE; }
+    lista.forEach(function (a) {
+      var r = evaluar(a, resp);
+      if (r.estado !== "quiza") return;
+      if (enAmbito(a, resp) === null) marca.comunidad = 1;
+      a.requisitos.forEach(function (req) {
+        if (req.revisar || cumple(req, resp) !== null) return;
+        utiles(req, resp).forEach(function (q) { if (sinDato(q)) marca[q] = 1; });
+      });
+    });
+    var orden = [];
+    PREGUNTAS.forEach(function (p) {
+      if (!marca[p.id]) return;
+      (p.depende || []).forEach(function (d) { if (sinDato(d) && orden.indexOf(d) < 0) orden.push(d); });
+      if (orden.indexOf(p.id) < 0) orden.push(p.id);
+    });
+    return orden;
+  }
+
   // Tramos de ingresos: límites reales de las ayudas que aún dependen de esa pregunta.
   function tramos(ayudas, resp, q) {
     resp = completar(resp);
@@ -289,7 +314,7 @@
   }
 
   var API = { PREGUNTAS: PREGUNTAS, PORID: PORID, COMUNIDADES: COMUNIDADES, NOSE: NOSE,
-    evaluar: evaluar, evaluarTodas: evaluarTodas, siguiente: siguiente, tramos: tramos,
+    evaluar: evaluar, evaluarTodas: evaluarTodas, pendientes: pendientes, siguiente: siguiente, tramos: tramos,
     nombreTramo: nombreTramo, euros: euros, resumen: resumen, cumple: cumple, completar: completar };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else raiz.Buscador = API;
