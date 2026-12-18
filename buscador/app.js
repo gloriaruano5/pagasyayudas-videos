@@ -207,6 +207,7 @@
     var segun = D.segun.filter(function (s) {
       if (s.ambito !== "España" && s.ambito !== com) return false;
       if (s.edad_min && typeof resp.edad === "number" && resp.edad < s.edad_min) return false;
+      if (s.edad_max && typeof resp.edad === "number" && resp.edad > s.edad_max) return false;
       return !plazo(s.ficha).cerrada;
     });
     if (segun.length) {
