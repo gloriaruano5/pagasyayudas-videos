@@ -258,7 +258,8 @@
       h += '<section class="bb-telegram"><h3>¿Quieres que te avisemos antes de que cierren?</h3>' +
         "<p>Únete a los avisos de Telegram y deja activos solo los temas «Toda España» y «" + esc(tema) +
         "». Te avisamos de las ayudas nuevas y 7 y 2 días antes de que acabe cada plazo. Gratis y sin pedir datos.</p>" +
-        '<a class="bb-boton tg" href="' + esc(D.telegram) + '" rel="noopener">Unirme a los avisos de Telegram</a></section>';
+        '<a class="bb-boton tg" href="' + esc(D.telegram + (com && D.temas && D.temas[com] ? "/" + D.temas[com] : "")) +
+        '" rel="noopener">' + esc(com && D.temas && D.temas[com] ? "Ver los avisos de " + com + " en Telegram" : "Unirme a los avisos de Telegram") + "</a></section>";
     }
 
     h += '<div class="bb-acciones"><button type="button" class="bb-cambiar">Cambiar respuestas</button>' +
